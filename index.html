@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>2026 Time Capsule Card</title>
+<meta name="claude:search" content="A fillable year-end time capsule card for 2026. Answer nine prompts, add a photo, then save or share the finished card as an image. Cream scrapbook look with tape.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;padding:36px 14px;font:16px/1.5 'DM Sans',sans-serif;color:#4a352e;background:#f9f6f0 radial-gradient(#e8d5c8 1.5px,transparent 2px) 0 0/28px 28px}
+main{max-width:520px;margin:auto;background:#fffdf9;border:1px solid #e8d5c8;border-radius:28px;padding:32px 24px;position:relative}
+.tape{position:absolute;top:-14px;left:50%;width:112px;height:28px;margin-left:-56px;background:#f0d5c6cc;transform:rotate(-1deg)}
+h1{font:700 2rem/1.2 'Playfair Display',serif;text-align:center;margin:8px 0}
+p{text-align:center;color:#7c655b}
+label{display:block;font-weight:700;margin:22px 0 8px}b{color:#c6714d;margin-right:8px}
+input,textarea{width:100%;font:inherit;color:inherit;background:#fcf8f3;border:1px solid #e8d5c8;border-radius:18px;padding:14px 18px}
+textarea{min-height:96px;resize:vertical}
+input[type=file]{border:2px dashed #dfbfac;padding:26px 14px}
+button{width:100%;margin-top:18px;padding:16px;border:0;border-radius:18px;background:#c6714d;color:#fff;font:700 1.05rem 'DM Sans',sans-serif;cursor:pointer}
+#out img{width:100%;margin-top:24px;border-radius:14px}
+[hidden]{display:none}
+</style></head><body>
+<main><div class="tape"></div>
+<h1>2026 Time Capsule Card</h1><p>Fill this out honestly. We will open the responses together.</p>
+<form id="f"></form>
+<div id="out" hidden><img id="img" alt="Your finished card"><p id="msg">Press and hold the card to save it.</p>
+<button id="share" type="button">Share card</button><button id="save" type="button">Save image</button></div>
+</main><p>Your answers and photo are not uploaded by this card.</p>
+<script>
+const Q=[["Your name","Write your name…"],["Biggest plot twist of 2026","Something you didn’t see coming at all…",1],["One thing I’m leaving behind in 2026","A habit, mindset, stress, or moment staying in 2026…",1],["My bold prediction for you in 2027","Be honest, hopeful, or a little chaotic…",1],["My favourite song of the year","Song title & artist…"],["My favourite memory of us this year","A moment, call, laugh, or random day that stayed with you…",1],["One word to describe my 2026","Just one word…"],["One habit I want to start in 2027","Something small & real…"]];
+const $=i=>document.getElementById(i),f=$('f'),n=i=>String(i+1).padStart(2,'0')+'.';
+Q.forEach(([q,h,big],i)=>{const l=document.createElement('label');l.htmlFor='q'+i;l.innerHTML='<b>'+n(i)+'</b>'+q;const e=document.createElement(big?'textarea':'input');e.id='q'+i;e.placeholder=h;e.maxLength=big?300:80;try{e.value=localStorage.getItem('q'+i)||''}catch(x){}e.oninput=()=>{try{localStorage.setItem('q'+i,e.value)}catch(x){}};f.append(l,e)});
+f.insertAdjacentHTML('beforeend','<label for="ph"><b>09.</b>My favourite photo of us from 2026</label><input id="ph" type="file" accept="image/*"><button>Lock in my answers</button>');
+let photo=null,blob=null,dl=null;
+$('ph').onchange=e=>{const file=e.target.files[0];photo=null;if(!file)return;const r=new FileReader;r.onload=()=>{const im=new Image;im.onload=()=>photo=im;im.onerror=()=>alertMsg();im.src=r.result};r.readAsDataURL(file)};
+function alertMsg(){$('ph').insertAdjacentHTML('afterend','<p>That photo could not be opened. Try a JPG or PNG.</p>')}
+function wrap(c,t,w){const out=[];for(const p of t.split('\n')){let line='';for(let word of p.split(' ')){const test=line?line+' '+word:word;if(c.measureText(test).width<=w){line=test;continue}if(line)out.push(line);line='';for(const ch of word){if(c.measureText(line+ch).width>w){out.push(line);line=''}line+=ch}}out.push(line)}return out}
+function draw(){const cv=document.createElement('canvas'),c=cv.getContext('2d'),body="34px 'DM Sans',sans-serif",head="700 32px 'DM Sans',sans-serif";c.font=body;
+const A=Q.map((_,i)=>wrap(c,$('q'+i).value.trim()||'—',880));const ph=photo?Math.min(900,880*photo.height/photo.width):0;
+cv.width=1080;cv.height=360+A.reduce((s,a)=>s+100+a.length*48,0)+(photo?ph+90:0)+80;
+c.fillStyle='#f9f6f0';c.fillRect(0,0,1080,cv.height);c.fillStyle='#fffdf9';c.strokeStyle='#e8d5c8';c.lineWidth=3;c.beginPath();c.rect(50,70,980,cv.height-120);c.fill();c.stroke();
+c.fillStyle='#f0d5c6';c.fillRect(420,45,240,55);c.textAlign='center';c.fillStyle='#4a352e';c.font="700 66px 'Playfair Display',serif";c.fillText('2026 Time Capsule',540,215);c.fillStyle='#c6714d';c.font=head;c.fillText('✿',540,285);c.textAlign='left';
+let y=360;const title=(i,q)=>{c.font=head;c.fillStyle='#c6714d';c.fillText(n(i),100,y);c.fillStyle='#4a352e';c.fillText(q,165,y)};
+Q.forEach(([q],i)=>{title(i,q);y+=52;c.font=body;c.fillStyle='#7c655b';A[i].forEach(l=>{c.fillText(l,100,y);y+=48});y+=48});
+if(photo){title(8,'Favourite photo of us');const w=ph*photo.width/photo.height;c.drawImage(photo,540-w/2,y+30,w,ph)}return cv}
+f.onsubmit=async e=>{e.preventDefault();try{await document.fonts.ready}catch(x){}const cv=draw();$('img').src=cv.toDataURL('image/png');blob=await new Promise(r=>cv.toBlob(r,'image/png'));$('out').hidden=false;
+const file=new File([blob],'time-capsule-2026.png',{type:'image/png'});$('share').hidden=!(navigator.canShare&&navigator.canShare({files:[file]}));$('share').onclick=()=>navigator.share({files:[file]}).catch(()=>{$('msg').textContent='Sharing didn’t open. Press and hold the card to save it, then send it.'});$('out').scrollIntoView()};
+$('save').onclick=async()=>{try{if(window.claude){if(!dl)throw 0;await dl.save({filename:'time-capsule-2026.png',data:blob})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='time-capsule-2026.png';a.click()}}catch(x){$('msg').textContent='Couldn’t save here. Press and hold the card, or take a screenshot.'}};
+if(window.claude)claude.use('downloads').then(d=>dl=d);
+</script></body></html>
